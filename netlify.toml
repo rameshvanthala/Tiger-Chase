@@ -1,0 +1,8 @@
+# Tiger Chase is a static Three.js front end (public/) with no framework or bundler.
+# Locally, server/index.js (Express) serves public/ and exposes three.js from
+# node_modules at /vendor/three. The build reproduces that layout in dist/ so the
+# import map in index.html ("three" -> /vendor/three/three.module.min.js) resolves.
+# Netlify installs dependencies with npm automatically (package-lock.json).
+[build]
+  command = "rm -rf dist && mkdir -p dist/vendor/three && cp -R public/. dist/ && cp node_modules/three/build/three.module.min.js dist/vendor/three/"
+  publish = "dist"
