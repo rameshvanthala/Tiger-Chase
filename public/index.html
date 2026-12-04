@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tiger Chase – 3D Jungle Runner</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0d1b12" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-stats">
+        <div class="stat-pill"><span class="label">SCORE</span><span id="hud-score">0</span></div>
+        <div class="stat-pill"><span class="label">DIST</span><span id="hud-dist">0m</span></div>
+        <div class="stat-pill coin-pill"><span class="label">COINS</span><span id="hud-coins">0</span></div>
+      </div>
+
+      <div class="tiger-meter-wrap">
+        <div class="tiger-meter-label">BENGAL TIGER PROXIMITY</div>
+        <div class="tiger-meter-bar">
+          <div id="tiger-meter-fill"></div>
+        </div>
+        <div id="powerup-badges" class="powerup-badges"></div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-pause" class="icon-btn" title="Pause (P)">❚❚</button>
+      </div>
+    </div>
+
+    <div id="online-race-hud" class="online-race-hud hidden"></div>
+
+    <!-- Mobile Touch Buttons -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-group">
+        <button id="touch-left" class="touch-btn">◀</button>
+        <button id="touch-right" class="touch-btn">▶</button>
+      </div>
+      <div class="touch-group">
+        <button id="touch-slide" class="touch-btn">▼</button>
+        <button id="touch-jump" class="touch-btn primary">▲</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Menu -->
+  <div id="main-menu" class="overlay">
+    <div class="menu-card">
+      <div class="badge-row">
+        <span class="pill-badge">🪙 <strong id="menu-coins">0</strong></span>
+        <span class="pill-badge">🏆 Best: <strong id="menu-best">0</strong></span>
+        <span id="connection-status" class="pill-badge status-dot">Offline Ready</span>
+      </div>
+
+      <h1 class="game-title">TIGER CHASE</h1>
+      <p class="game-subtitle">Realistic 3D Ancient Jungle Temple Runner</p>
+
+      <div class="name-row">
+        <label for="player-name">Runner Name</label>
+        <input id="player-name" type="text" maxlength="20" placeholder="Adventurer" />
+      </div>
+
+      <div class="mode-grid">
+        <button id="btn-play-offline" class="btn btn-gold">▶ Play Offline</button>
+        <button id="btn-play-survival" class="btn btn-emerald">🔥 Endless Survival</button>
+        <button id="btn-play-online" class="btn btn-amber">🌐 Play Online</button>
+        <button id="btn-friends-race" class="btn btn-teal">👥 Friends Race</button>
+      </div>
+
+      <div class="sub-nav">
+        <button id="btn-characters" class="btn btn-ghost">🧑 Characters</button>
+        <button id="btn-leaderboard" class="btn btn-ghost">🏆 Leaderboard</button>
+        <button id="btn-settings" class="btn btn-ghost">⚙ Settings</button>
+      </div>
+
+      <p class="controls-hint">
+        Controls: <strong>← → ↑ ↓</strong> Keys • <strong>Mouse Drag / Click</strong> • <strong>Swipe</strong> on Mobile
+      </p>
+    </div>
+  </div>
+
+  <!-- Character Selection Modal -->
+  <div id="modal-characters" class="overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Select Adventurer</h2>
+        <span class="pill-badge">🪙 <strong id="char-coins">0</strong></span>
+      </div>
+      <div id="character-list" class="character-grid"></div>
+      <button class="btn btn-ghost close-modal" data-close="modal-characters">Back</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="overlay hidden">
+    <div class="modal-card">
+      <h2>Settings</h2>
+      <div class="setting-row">
+        <label for="set-sfx">SFX Volume</label>
+        <input id="set-sfx" type="range" min="0" max="1" step="0.05" />
+      </div>
+      <div class="setting-row">
+        <label for="set-music">Jungle Ambience</label>
+        <input id="set-music" type="range" min="0" max="1" step="0.05" />
+      </div>
+      <div class="setting-row">
+        <label for="set-quality">Graphics Quality</label>
+        <select id="set-quality">
+          <option value="low">Low (Max FPS)</option>
+          <option value="medium">Medium (Balanced)</option>
+          <option value="high">High (Full Shadows)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label for="set-touch">On-Screen Touch Buttons</label>
+        <input id="set-touch" type="checkbox" />
+      </div>
+      <button class="btn btn-gold close-modal" data-close="modal-settings">Save & Close</button>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div id="modal-leaderboard" class="overlay hidden">
+    <div class="modal-card">
+      <h2>Leaderboard</h2>
+      <div class="tab-row">
+        <button id="tab-global" class="tab-btn active">🌐 Global Online</button>
+        <button id="tab-local" class="tab-btn">💾 Offline Bests</button>
+      </div>
+      <div id="leaderboard-list" class="leaderboard-list"></div>
+      <button class="btn btn-ghost close-modal" data-close="modal-leaderboard">Close</button>
+    </div>
+  </div>
+
+  <!-- Multiplayer / Friends Lobby Modal -->
+  <div id="modal-lobby" class="overlay hidden">
+    <div class="modal-card">
+      <h2 id="lobby-title">Multiplayer Lobby</h2>
+      <div id="friends-join-box" class="friends-box hidden">
+        <button id="btn-create-room" class="btn btn-gold">Create Private Room</button>
+        <div class="join-row">
+          <input id="input-room-code" type="text" maxlength="6" placeholder="ROOM CODE" />
+          <button id="btn-join-room" class="btn btn-teal">Join</button>
+        </div>
+      </div>
+
+      <div id="lobby-room-info" class="lobby-room-info hidden">
+        <div class="room-code-banner">Room Code: <strong id="lobby-room-code">------</strong></div>
+        <div id="lobby-players" class="lobby-players"></div>
+        <button id="btn-start-race" class="btn btn-gold hidden">Start Race Now</button>
+        <p id="lobby-wait-msg" class="muted">Waiting for host to start race...</p>
+      </div>
+
+      <p id="lobby-error" class="error-text"></p>
+      <button id="btn-leave-lobby" class="btn btn-ghost">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="modal-pause" class="overlay hidden">
+    <div class="modal-card compact">
+      <h2>Game Paused</h2>
+      <button id="btn-resume" class="btn btn-gold">▶ Resume</button>
+      <button id="btn-pause-restart" class="btn btn-emerald">↻ Restart</button>
+      <button id="btn-pause-menu" class="btn btn-ghost">🏠 Main Menu</button>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="modal-gameover" class="overlay hidden">
+    <div class="modal-card">
+      <h2 class="danger-title">CAUGHT!</h2>
+      <p id="gameover-reason" class="muted"></p>
+      <div id="new-best-banner" class="new-best hidden">🏆 NEW PERSONAL BEST!</div>
+
+      <div class="summary-grid">
+        <div class="summary-box"><span>Score</span><strong id="go-score">0</strong></div>
+        <div class="summary-box"><span>Distance</span><strong id="go-dist">0m</strong></div>
+        <div class="summary-box"><span>Coins</span><strong id="go-coins">0</strong></div>
+      </div>
+
+      <div id="go-standings" class="leaderboard-list hidden"></div>
+
+      <div class="mode-grid">
+        <button id="btn-restart" class="btn btn-gold">↻ Play Again</button>
+        <button id="btn-go-menu" class="btn btn-ghost">🏠 Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "Tiger Chase – 3D Jungle Runner",
+  "short_name": "Tiger Chase",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1b12",
+  "theme_color": "#d49b35",
+  "orientation": "portrait-primary"
+}
